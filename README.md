@@ -1,10 +1,3 @@
-# activate virtual environment
-source venv/bin/activate 
-
-# run app
-python -m flask run
-
-
 # CV Evaluator
 
 A prototype application that evaluates CVs against job requirements using RAG (Retrieval-Augmented Generation) and embeddings.
