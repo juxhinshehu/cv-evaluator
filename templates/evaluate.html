@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+  <head>
+    <title>CV Processed</title>
+  </head>
+  <body>
+    <h2>CV processed successfully ✅</h2>
+    <p>CV ID: {{ cv_id }}</p>
+
+    <form method="GET" action="/evaluate">
+      <input type="hidden" name="cv_id" value="{{ cv_id }}">
+      <button type="submit">Evaluate</button>
+    </form>
+  </body>
+</html>

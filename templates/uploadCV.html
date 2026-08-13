@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+  <head>
+    <title>CV Evaluator</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 40px;
+        line-height: 1.6;
+      }
+      .container {
+        max-width: 800px;
+        margin: auto;
+      }
+      .job-description {
+        background-color: #f5f5f5;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+      }
+      h2, h3 {
+        margin-top: 0;
+      }
+      ul {
+        padding-left: 20px;
+      }
+      .upload-box {
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+      button {
+        margin-top: 10px;
+        padding: 8px 16px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+
+      <div class="job-description">
+        <h2>Python Engineer – Job Description</h2>
+
+        <p>We are seeking a skilled and motivated Python Engineer to join our growing team. The ideal candidate will have a strong background in software development and experience building scalable backend systems.</p>
+
+        <h3>Responsibilities</h3>
+        <ul>
+          <li>Design, develop, and maintain Python applications</li>
+          <li>Build and optimize APIs and backend services</li>
+          <li>Collaborate with teams to deliver new features</li>
+          <li>Write clean, maintainable, and efficient code</li>
+          <li>Troubleshoot and debug applications</li>
+        </ul>
+
+        <h3>Requirements</h3>
+        <ul>
+          <li>Strong proficiency in Python</li>
+          <li>Experience with Flask, Django, or FastAPI</li>
+          <li>Understanding of REST APIs and microservices</li>
+          <li>Experience with SQL or NoSQL databases</li>
+          <li>Familiarity with Git</li>
+        </ul>
+
+        <h3>Nice to Have</h3>
+        <ul>
+          <li>Experience with AWS or other cloud platforms</li>
+          <li>Docker and containerization knowledge</li>
+          <li>CI/CD experience</li>
+          <li>Exposure to AI/ML or LangChain</li>
+        </ul>
+      </div>
+
+      <div class="upload-box">
+        <h2>Upload your CV (PDF format currently supported)</h2>
+        <form method="POST" action="/upload" enctype="multipart/form-data">
+          <input type="file" name="pdf_file" accept="application/pdf" required>
+          <br>
+          <button type="submit">Apply</button>
+        </form>
+      </div>
+
+    </div>
+  </body>
+</html>
