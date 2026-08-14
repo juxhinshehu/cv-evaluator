@@ -4,7 +4,7 @@ class JobService:
         self.batch_size = batch_size
 
         # in a real life scenario we would get this data from a database
-        self.jobRequirements = [
+        self.job_requirements = [
                 "Develop backend applications using Python",
                 "Build and maintain REST APIs",
                 "Work with web frameworks like Flask, Django, or FastAPI",
@@ -26,11 +26,11 @@ class JobService:
                 "Have basic understanding of AI or machine learning concepts"
         ]
 
-    def getJobRequirementBatches(self):
+    def get_job_requirement_batches(self):
         return [
-            self.jobRequirements[i:i + self.batch_size]
-            for i in range(0, len(self.jobRequirements), self.batch_size)
+            self.job_requirements[i:i + self.batch_size]
+            for i in range(0, len(self.job_requirements), self.batch_size)
         ]
 
-    def getJobRequirements(self):
-        return self.jobRequirements
+    def get_job_requirements(self):
+        return self.job_requirements
