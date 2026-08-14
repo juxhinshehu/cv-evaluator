@@ -1,5 +1,4 @@
 from flask import Flask, request, render_template
-from services.PDFService import PDFService
 from services.RAGService import RAGService
 from services.EvaluatorService import EvaluatorService
 from services.JobService import JobService
