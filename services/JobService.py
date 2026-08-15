@@ -3,7 +3,7 @@ class JobService:
     def __init__(self, batch_size=5):
         self.batch_size = batch_size
 
-        # in a real life scenario we would get this data from a database
+        # In a real life scenario we would get this data from a database
         self.job_requirements = [
                 "Develop backend applications using Python",
                 "Build and maintain REST APIs",

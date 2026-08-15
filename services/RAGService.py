@@ -33,7 +33,7 @@ class RAGService:
             for chunk in chunks
         ]
 
-        # 🔥 Convert to LangChain Documents (IMPORTANT)
+        # 🔥 Convert to LangChain Documents
         documents = [
             Document(
                 page_content=chunk,

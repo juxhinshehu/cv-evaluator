@@ -27,7 +27,7 @@ def upload():
     rag_service = RAGService()
 
     text = parser.extract_text(file)
-    cv_id = file_service.generate_cv_id(file)  # renamed method (see note)
+    cv_id = file_service.generate_cv_id(file)
     rag_service.store_document(text, cv_id)
 
     return render_template("evaluate.html", cv_id=cv_id)
@@ -46,6 +46,6 @@ def evaluate():
     job_requirement_batches = job_service.get_job_requirement_batches()
     print(job_requirement_batches)
 
-    result = evaluator.evaluate_question(job_requirement_batches, cv_id)
+    result = evaluator.evaluate_batches(job_requirement_batches, cv_id)
 
     return f"<pre>{result}</pre>"

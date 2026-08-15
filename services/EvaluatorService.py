@@ -55,11 +55,8 @@ class EvaluatorService:
             * No explanations.
         """)
 
-    def evaluate_chunk(self, chunk):
-        print(' ---------------- ')
+    def accumulate_scores(self, chunk):
         for item in chunk:
-            print(type(item))
-            print(item)
             self.questionsCounter = self.questionsCounter + 1
             self.scoreCounter = self.scoreCounter + item["score"]
 
@@ -78,7 +75,7 @@ class EvaluatorService:
         print(x)
         return x
 
-    def evaluate_question(self, batches, cv_id):
+    def evaluate_batches(self, batches, cv_id):
         cv_id = cv_id.strip()
 
         retriever = self.vectorstore.as_retriever(
@@ -116,12 +113,11 @@ class EvaluatorService:
             | JsonOutputParser()
         )
 
-        # 🔥 SEQUENTIAL execution (no rate limit spikes)
         results = []
 
         for batch in batches:
             result = chain.invoke({"batch": batch})
-            self.evaluate_chunk(result)
+            self.accumulate_scores(result)
             results.append(result)
         
         return self.get_score_percentage()
