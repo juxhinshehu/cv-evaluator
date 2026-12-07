@@ -12,6 +12,7 @@ class EvaluatorService:
     def __init__(self):
         self.questionsCounter = 0
         self.scoreCounter = 0
+        self.batchCounter = 0
         
         self.embedding = OpenAIEmbeddings(
             openai_api_key=os.getenv("OPENAI_API_KEY")
@@ -24,8 +25,10 @@ class EvaluatorService:
         )
 
         self.chat = ChatOpenAI(
-            model="gpt-4",
-            max_tokens=500
+            model="gpt-4o-mini",
+            max_tokens=500,
+            max_retries=3,
+            timeout=60
         )
 
         self.prompt = PromptTemplate.from_template("""
@@ -71,11 +74,48 @@ class EvaluatorService:
         return round(percentage, 2)
 
     def debug_prompt(self, x):
-        print("\n🔥 PROMPT INPUT TO LLM:\n")
-        print(x)
+        # print(f"\n🔥 ----- PROMPT INPUT TO LLM: ----- \n{self.batchCounter}")
+        # self.batchCounter += 1
+        # print(x)
         return x
 
+    def retrieve_docs(self, batch, retriever):
+        all_docs = []
+
+        # Search ChromaDB separately for each requirement
+        for requirement in batch:
+            print(" @@@@@@@@@@@@@ requirement: ", requirement)
+
+            docs = retriever.invoke(requirement)
+
+            print(" ############# docs found: ", docs)
+
+            all_docs.extend(docs)
+
+        # Deduplicate documents using their ChromaDB IDs
+        unique_docs = {}
+
+        for doc in all_docs:
+            unique_docs[doc.id] = doc
+
+        print(f"Total retrieved documents: {len(all_docs)}")
+        print(f"Unique documents after deduplication: {len(unique_docs)}")
+
+        return list(unique_docs.values())
+
+    def get_context_from_docs(self, docs):
+        return "\n\n".join(
+            doc.page_content for doc in docs
+        )
+
+    def get_question_from_batch(self, batch):
+        return "\n".join(
+            f"{i + 1}. {requirement}"
+            for i, requirement in enumerate(batch)
+        )
+
     def evaluate_batches(self, batches, cv_id):
+
         cv_id = cv_id.strip()
 
         retriever = self.vectorstore.as_retriever(
@@ -87,25 +127,20 @@ class EvaluatorService:
             }
         )
 
-        # 🔧 helpers
-        def build_query(batch):
-            return " ; ".join(batch)
-
-        def format_batch(batch):
-            return "\n".join(f"{i+1}. {q}" for i, q in enumerate(batch))
-
-        def format_docs(docs):
-            return "\n\n".join(doc.page_content for doc in docs)
-
         chain = (
             {
-                "context": itemgetter("batch")
-                           | RunnableLambda(build_query)
-                           | retriever
-                           | RunnableLambda(format_docs),
+                "context": (
+                    itemgetter("batch")
+                    | RunnableLambda(
+                        lambda batch: self.retrieve_docs(batch, retriever)
+                    )
+                    | RunnableLambda(self.get_context_from_docs)
+                ),
 
-                "question": itemgetter("batch")
-                           | RunnableLambda(format_batch)
+                "question": (
+                    itemgetter("batch")
+                    | RunnableLambda(self.get_question_from_batch)
+                )
             }
             | self.prompt
             | RunnableLambda(self.debug_prompt)
@@ -116,8 +151,22 @@ class EvaluatorService:
         results = []
 
         for batch in batches:
-            result = chain.invoke({"batch": batch})
-            self.accumulate_scores(result)
-            results.append(result)
-        
+            try:                
+                result = chain.invoke({"batch": batch})
+
+                self.accumulate_scores(result)
+                results.append(result)
+            except Exception as exc:
+                print(
+                    f"CV evaluation failed. "
+                    f"CV ID: {cv_id}. "
+                    f"Error type: {type(exc).__name__}. "
+                    f"Error: {exc}"
+                )
+
+                raise RuntimeError(
+                    f"CV evaluation failed for CV ID {cv_id}, "
+                    f"batch: {batch}"
+                ) from exc
+
         return self.get_score_percentage()

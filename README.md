@@ -67,8 +67,6 @@ python -m flask run
 
 ## 🧠 How it works
 
-## 🧠 How it works
-
 - CVs are split into chunks and stored in a vector database (ChromaDB)
 - A job description is split into an array of small, LLM-friendly requirements (short phrases)
 - These requirements are grouped into batches of 5
